@@ -1,0 +1,950 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All-In-One Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Creepster&family=Inter:wght@400;700;900&family=Orbitron:wght@500;800&family=Poller+One&family=Press+Start+2P&family=Quicksand:wght@600;700&family=Rajdhani:wght@600;700&family=Rye&family=VT323&family=Righteous&family=Space+Mono:wght@400;700&family=UnifrakturMaguntia&family=Chewy&family=Bangers&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-base: #f3f4f6; --bg-panel: rgba(255, 255, 255, 0.85); --text-main: #1f2937; --text-panel: #1f2937;
+            --border-color: #e5e7eb; --accent: #3b82f6; --accent-hover: #2563eb; --accent-text: #ffffff;
+            --font-main: 'Inter', sans-serif; --panel-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            --border-radius: 1rem; --button-radius: 0.75rem; --wheel-shadow: drop-shadow(0 20px 25px rgba(0,0,0,0.15));
+            --watermark: '';
+        }
+
+        body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-main); transition: background-color 0.6s ease, color 0.6s ease; min-height: 100vh; overflow-x: hidden; }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
+        #theme-watermark { position: fixed; bottom: -20px; right: -20px; font-size: 35vh; opacity: 0.05; z-index: -1; pointer-events: none; transition: all 0.6s ease; user-select: none; font-family: sans-serif; }
+
+        /* UI Components */
+        .theme-panel { background: var(--bg-panel); color: var(--text-panel); border: 2px solid var(--border-color); border-radius: var(--border-radius); box-shadow: var(--panel-shadow); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .theme-input { background-color: rgba(0,0,0,0.05); color: var(--text-panel); border: 2px solid var(--border-color); border-radius: var(--button-radius); transition: all 0.3s; }
+        .theme-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 15px rgba(128,128,128,0.2); }
+        .theme-button { background-color: var(--accent); color: var(--accent-text); border: 2px solid var(--border-color); border-radius: var(--button-radius); font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .theme-button:hover { background-color: var(--accent-hover); transform: translateY(-4px) scale(1.02); box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.4); }
+        .theme-button:active { transform: translateY(1px) scale(0.98); }
+
+        .nav-btn { opacity: 0.6; border: 2px solid transparent; background: transparent; color: var(--text-main); transition: all 0.3s; border-radius: var(--button-radius); }
+        .nav-btn:hover { opacity: 1; background: rgba(128,128,128,0.1); transform: translateX(5px); }
+        .nav-btn.active { opacity: 1; font-weight: 900; background: var(--accent); color: var(--accent-text); border-color: var(--border-color); box-shadow: 0 4px 15px rgba(0,0,0,0.2); transform: translateX(10px); }
+        .nav-category { font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.5; margin-top: 1rem; margin-bottom: 0.25rem; padding-left: 1rem; }
+
+        /* Normal Themes */
+        body.theme-classic { --watermark: '🧰'; }
+        body.theme-moderndark { --bg-base: #0f172a; --bg-panel: rgba(30, 41, 59, 0.85); --text-main: #f8fafc; --text-panel: #f1f5f9; --border-color: #334155; --accent: #f8fafc; --accent-hover: #cbd5e1; --accent-text: #0f172a; --watermark: '⬛'; }
+        body.theme-starwars { --bg-base: #000000; --bg-panel: rgba(15, 15, 15, 0.95); --text-main: #ffe81f; --text-panel: #ffe81f; --border-color: #ffe81f; --accent: #000000; --accent-hover: #ffe81f; --accent-text: #ffe81f; --font-main: 'Poller One', cursive; --watermark: '🛸'; }
+        body.theme-minecraft { --bg-base: #5b8731; --bg-panel: #c6c6c6; --text-main: #ffffff; --text-panel: #000000; --border-color: #ffffff; --accent: #866043; --accent-hover: #6d4c33; --accent-text: #ffffff; --font-main: 'Press Start 2P', monospace; --border-radius: 0; --button-radius: 0; --panel-shadow: inset -4px -4px 0px 0px #555555, inset 4px 4px 0px 0px #ffffff, 8px 8px 0px 0px rgba(0,0,0,0.5); text-transform: uppercase; --watermark: '🔲'; }
+        body.theme-minecraft .theme-input { background-color: #8b8b8b; border: 4px solid #373737; border-right-color: #ffffff; border-bottom-color: #ffffff; color: #000; }
+        body.theme-synthwave { --bg-base: #0b021d; --bg-panel: rgba(26, 5, 54, 0.85); --text-main: #00ffff; --text-panel: #ff00ff; --border-color: #ff00ff; --accent: #ff00ff; --accent-hover: #cc00cc; --accent-text: #ffffff; --font-main: 'Orbitron', sans-serif; --panel-shadow: 0 0 20px #ff00ff, inset 0 0 15px #00ffff; --watermark: '🌴'; }
+        body.theme-cyberpunk { --bg-base: #000000; --bg-panel: rgba(20, 20, 20, 0.9); --text-main: #fce205; --text-panel: #00f0ff; --border-color: #ff003c; --accent: #fce205; --accent-hover: #e0c804; --accent-text: #000000; --font-main: 'Rajdhani', sans-serif; --border-radius: 0px; --button-radius: 0px; --panel-shadow: 6px 6px 0px #ff003c; --watermark: '🤖'; }
+        body.theme-fantasy { --bg-base: #2b1f15; --bg-panel: #f4ebd8; --text-main: #e0d0b0; --text-panel: #3a2818; --border-color: #8b6b45; --accent: #8b2520; --accent-hover: #6b1c18; --accent-text: #f4ebd8; --font-main: 'Cinzel', serif; --border-radius: 4px; --watermark: '🐉'; }
+        body.theme-ocean { --bg-base: #001f3f; --bg-panel: rgba(0, 119, 190, 0.3); --text-main: #7fdbff; --text-panel: #e0ffff; --border-color: #00a86b; --accent: #00a86b; --accent-hover: #008f5a; --accent-text: #ffffff; --font-main: 'Inter', sans-serif; --border-radius: 2rem; --button-radius: 2rem; --watermark: '🐙'; }
+        body.theme-kawaii { --bg-base: #ffb7b2; --bg-panel: rgba(255, 255, 255, 0.95); --text-main: #d36a8e; --text-panel: #d36a8e; --border-color: #ffdac1; --accent: #e2f0cb; --accent-hover: #d1dfba; --accent-text: #d36a8e; --font-main: 'Quicksand', sans-serif; --border-radius: 2rem; --button-radius: 2rem; --panel-shadow: 0 10px 20px rgba(255, 183, 178, 0.6); --watermark: '🌸'; }
+        body.theme-casino { --bg-base: #013220; --bg-panel: #01442c; --text-main: #d4af37; --text-panel: #ffffff; --border-color: #d4af37; --accent: #8b0000; --accent-hover: #a50000; --accent-text: #ffffff; --font-main: 'Rye', serif; --border-radius: 10px; --panel-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 10px 20px rgba(0,0,0,0.5); --watermark: '🎰'; }
+        body.theme-hacker { --bg-base: #000000; --bg-panel: rgba(0, 15, 0, 0.85); --text-main: #00ff00; --text-panel: #00ff00; --border-color: #00ff00; --accent: #000000; --accent-hover: #003300; --accent-text: #00ff00; --font-main: 'VT323', monospace; --border-radius: 0; --panel-shadow: none; --watermark: '💻'; }
+
+        /* Food Themes */
+        body.theme-pizza { --bg-base: #8b0000; --bg-panel: rgba(255, 245, 230, 0.9); --text-main: #ffcc00; --text-panel: #8b0000; --border-color: #ff4500; --accent: #ff4500; --accent-hover: #cc3700; --accent-text: #ffffff; --font-main: 'Chewy', cursive; --border-radius: 2rem; --watermark: '🍕'; }
+        body.theme-sushi { --bg-base: #1a2f23; --bg-panel: rgba(255, 255, 255, 0.9); --text-main: #ff7e67; --text-panel: #1a2f23; --border-color: #ff7e67; --accent: #ff7e67; --accent-hover: #e06c55; --accent-text: #ffffff; --font-main: 'Inter', sans-serif; --border-radius: 0; --watermark: '🍣'; }
+        body.theme-burger { --bg-base: #f5deb3; --bg-panel: rgba(139, 69, 19, 0.85); --text-main: #8b4513; --text-panel: #f5deb3; --border-color: #ff6347; --accent: #32cd32; --accent-hover: #228b22; --accent-text: #ffffff; --font-main: 'Bangers', cursive; --border-radius: 1rem; --watermark: '🍔'; }
+        body.theme-icecream { --bg-base: #ffb7b2; --bg-panel: rgba(255, 255, 255, 0.95); --text-main: #d36a8e; --text-panel: #6b4c9a; --border-color: #b5ead7; --accent: #b5ead7; --accent-hover: #98d1bf; --accent-text: #6b4c9a; --font-main: 'Quicksand', sans-serif; --border-radius: 3rem; --watermark: '🍦'; }
+        body.theme-taco { --bg-base: #ffcc00; --bg-panel: rgba(255, 255, 255, 0.9); --text-main: #8b4513; --text-panel: #8b4513; --border-color: #32cd32; --accent: #ff4500; --accent-hover: #cc3700; --accent-text: #ffffff; --font-main: 'Righteous', cursive; --border-radius: 0.5rem; --watermark: '🌮'; }
+
+        /* Tools Elements */
+        .tab-content { display: none; opacity: 0; transform: translateY(20px) scale(0.98); transition: opacity 0.5s ease, transform 0.5s ease; }
+        .tab-content.active { display: flex; opacity: 1; transform: translateY(0) scale(1); }
+        
+        #wheel { cursor: pointer; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1); filter: var(--wheel-shadow); }
+        #wheel:hover { transform: scale(1.03) rotate(2deg); }
+        #wheel:active { transform: scale(0.97); }
+
+        .mode-toggle { position: relative; width: 60px; height: 30px; background: rgba(0,0,0,0.2); border-radius: 15px; cursor: pointer; transition: background 0.3s; border: 2px solid var(--border-color); }
+        .mode-toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; background: var(--accent); border-radius: 50%; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .food-mode-active .mode-toggle { background: #ff4500; border-color: #ff4500; }
+        .food-mode-active .mode-toggle::after { transform: translateX(30px); background: #ffffff; }
+
+        /* 8-Ball */
+        .magic-8-ball { width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #4a4a4a, #000000 80%); display: flex; justify-content: center; align-items: center; box-shadow: inset -20px -20px 40px rgba(0,0,0,0.8), 0 20px 40px rgba(0,0,0,0.6); cursor: pointer; transition: all 0.5s; position: relative; }
+        .magic-8-window { width: 130px; height: 130px; border-radius: 50%; background: #0a0a0a; border: 6px solid #1a1a1a; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; box-shadow: inset 0 0 20px #000; }
+        .magic-8-triangle { width: 0; height: 0; border-left: 50px solid transparent; border-right: 50px solid transparent; border-top: 90px solid #1a237e; position: absolute; transform: translateY(15px); display: flex; justify-content: center; opacity: 0; transition: opacity 2s ease-in; }
+        .magic-8-text { color: #b3e5fc; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: bold; position: absolute; top: -75px; width: 70px; text-align: center; text-transform: uppercase; text-shadow: 0 0 8px rgba(179,229,252,0.8); }
+        body.theme-starwars .magic-8-ball { background: radial-gradient(circle at 30% 30%, #aaaaaa, #333333 80%); border: 2px solid #555; }
+        body.theme-starwars .magic-8-ball::after { content:''; position:absolute; width: 60px; height: 60px; border-radius:50%; border: 4px solid #222; top: 40px; right: 40px; background: #444; }
+        body.theme-minecraft .magic-8-ball { border-radius: 0; background: #111; border: 4px solid #333; box-shadow: inset -10px -10px 0 #000, inset 10px 10px 0 #222; }
+        body.theme-kawaii .magic-8-ball { background: radial-gradient(circle at 40% 40%, #ffffff, #ffb7b2 80%); box-shadow: 0 0 30px #ffb7b2; }
+
+        /* Card */
+        .card-container { perspective: 1000px; width: 220px; height: 310px; cursor: pointer; }
+        .card-inner { width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; position: relative; }
+        .card-container.flipped .card-inner { transform: rotateY(180deg) scale(1.1); }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 12px; border: 2px solid var(--border-color); box-shadow: 0 15px 35px rgba(0,0,0,0.25); display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .card-front { background: var(--bg-panel); color: var(--text-panel); transform: rotateY(180deg); font-family: 'Inter', sans-serif; background-image: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 100%); }
+        .card-back { background: repeating-linear-gradient(45deg, var(--accent), var(--accent) 15px, transparent 15px, transparent 30px); background-color: var(--bg-panel); }
+        .card-suit { font-size: 5rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .card-val { font-size: 3.5rem; font-weight: 900; }
+
+        /* Tic-Tac-Toe Grid */
+        .ttt-cell { border: 2px solid var(--border-color); font-size: 4rem; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.2s; }
+        .ttt-cell:hover { background: rgba(128,128,128,0.1); }
+        .ttt-cell.taken { cursor: default; }
+
+        /* Reaction Test */
+        #reactionBox { transition: background-color 0.2s; cursor: pointer; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    </style>
+</head>
+<body class="theme-classic flex flex-col lg:flex-row h-screen overflow-hidden">
+
+    <!-- Background Canvas & Watermark -->
+    <canvas id="bg-canvas"></canvas>
+    <div id="theme-watermark">🧰</div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="theme-panel !border-t-0 !border-l-0 !border-r-0 lg:!border-r-2 lg:!border-b-0 !rounded-none w-full lg:w-72 flex-shrink-0 z-20 flex flex-col h-[30vh] lg:h-screen shadow-2xl">
+        <div class="p-4 lg:p-6 border-b border-opacity-20 flex flex-col gap-3" style="border-color: var(--border-color);">
+            <h1 class="text-2xl lg:text-3xl font-black uppercase tracking-widest text-center leading-tight" style="color: var(--accent); text-shadow: 0 2px 4px rgba(0,0,0,0.2);">All-In-One<br>Hub</h1>
+            <div class="flex items-center justify-between bg-black bg-opacity-5 p-2 rounded-xl border" style="border-color: var(--border-color);">
+                <span class="text-xs font-black uppercase tracking-widest" id="modeLabel">Normal Mode</span>
+                <div class="mode-toggle" id="modeToggleBtn" onclick="toggleMode()"></div>
+            </div>
+        </div>
+        
+        <!-- Scrollable Tool List -->
+        <nav class="flex lg:flex-col gap-1 p-2 overflow-y-auto flex-1 border-b lg:border-b-0 border-opacity-20 scroll-smooth" style="border-color: var(--border-color);">
+            
+            <div class="nav-category tool-normal">🎲 Randomizers</div>
+            <button onclick="switchTab('wheelTab')" class="nav-btn active px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal tool-food" id="btn-wheelTab">🎯 Wheel of Names</button>
+            <button onclick="switchTab('foodPickerTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-food hidden" id="btn-foodPickerTab">🍔 Food Picker</button>
+            <button onclick="switchTab('rngTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-rngTab">🔢 Number Gen</button>
+            <button onclick="switchTab('diceTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-diceTab">🎲 Roll Dice</button>
+            <button onclick="switchTab('coinTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-coinTab">🪙 Flip a Coin</button>
+            <button onclick="switchTab('cardTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-cardTab">🃏 Draw a Card</button>
+            <button onclick="switchTab('letterTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-letterTab">🅰️ Random Letter</button>
+            <button onclick="switchTab('magic8Tab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-magic8Tab">🎱 Magic 8-Ball</button>
+
+            <div class="nav-category tool-normal">🛠️ Utilities</div>
+            <button onclick="switchTab('calcTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-calcTab">🧮 Calculator</button>
+            <button onclick="switchTab('stopwatchTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-stopwatchTab">⏱️ Stopwatch</button>
+            <button onclick="switchTab('passTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-passTab">🔑 Password Gen</button>
+            <button onclick="switchTab('colorTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-colorTab">🎨 Color Picker</button>
+
+            <div class="nav-category tool-normal">📝 Text & Dev</div>
+            <button onclick="switchTab('wordCountTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-wordCountTab">📊 Word Counter</button>
+            <button onclick="switchTab('caseTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-caseTab">🔠 Case Converter</button>
+            <button onclick="switchTab('base64Tab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-base64Tab">💻 Base64 Tool</button>
+
+            <div class="nav-category tool-normal">🎮 Games</div>
+            <button onclick="switchTab('rpsTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-rpsTab">✌️ Rock Paper Scis</button>
+            <button onclick="switchTab('tttTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-tttTab">⭕ Tic-Tac-Toe</button>
+            <button onclick="switchTab('reactionTab')" class="nav-btn px-3 py-2 text-left whitespace-nowrap flex items-center gap-3 text-sm font-bold uppercase tracking-wider tool-normal" id="btn-reactionTab">⚡ Reaction Test</button>
+        </nav>
+
+        <!-- Theme Selection -->
+        <div class="p-4 bg-black bg-opacity-5 flex-shrink-0">
+            <label class="text-[10px] font-black uppercase tracking-widest mb-2 block opacity-80">Select Theme</label>
+            <select id="themeSelector" class="theme-input w-full p-2 cursor-pointer font-bold uppercase text-xs outline-none shadow-inner"></select>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col p-4 lg:p-8 relative z-10 w-full overflow-y-auto overflow-x-hidden">
+
+        <!-- TAB 1: Wheel of Names -->
+        <div id="wheelTab" class="tab-content active flex-col xl:flex-row gap-8 h-full items-center xl:items-stretch max-w-7xl mx-auto w-full">
+            <div class="flex-1 flex flex-col justify-center items-center relative w-full">
+                <p class="text-sm font-black uppercase tracking-widest opacity-60 mb-4 animate-pulse bg-black bg-opacity-10 px-4 py-2 rounded-full">👆 Click the wheel to spin!</p>
+                <div class="relative w-full max-w-[600px] aspect-square">
+                    <canvas id="wheel" width="800" height="800" class="w-full h-full object-contain" onclick="spinWheel()"></canvas>
+                </div>
+                <button id="spinBtn" class="theme-button mt-8 px-12 py-4 text-2xl w-full max-w-[400px]" onclick="spinWheel()">SPIN WHEEL!</button>
+            </div>
+            
+            <div class="xl:w-1/3 w-full flex flex-col h-full theme-panel p-6">
+                <div class="mb-4 flex justify-between items-end border-b-4 pb-2" style="border-color: var(--border-color);">
+                    <h2 class="text-2xl font-black uppercase tracking-wider">Entries</h2>
+                    <span id="entryCount" class="text-xs font-black opacity-90 px-2 py-1 rounded theme-input uppercase">6 names</span>
+                </div>
+                <textarea id="namesInput" class="theme-input flex-1 w-full p-4 resize-none min-h-[300px] font-sans text-lg font-medium leading-relaxed" placeholder="Enter names here..."></textarea>
+            </div>
+        </div>
+
+        <!-- TAB: FOOD PICKER -->
+        <div id="foodPickerTab" class="tab-content flex-col items-center justify-center gap-8 max-w-6xl mx-auto w-full min-h-full">
+            <h2 class="text-4xl lg:text-5xl font-black uppercase text-center drop-shadow-lg">What's On The Menu?</h2>
+            <div class="theme-panel p-6 lg:p-10 flex flex-col lg:flex-row gap-8 w-full items-stretch">
+                <div class="flex-1 flex flex-col gap-4">
+                    <label class="text-xs font-black uppercase tracking-widest opacity-70">1. Select Course</label>
+                    <select id="foodCategory" class="theme-input w-full p-3 text-lg font-bold uppercase cursor-pointer" onchange="loadFoodCategory()">
+                        <option value="breakfast">🥞 Breakfast</option>
+                        <option value="lunch">🥪 Lunch</option>
+                        <option value="dinner">🍝 Dinner</option>
+                        <option value="snacks">🥨 Snacks</option>
+                        <option value="dessert">🍰 Dessert</option>
+                    </select>
+                    <label class="text-xs font-black uppercase tracking-widest opacity-70 mt-2">2. Edit Your Options</label>
+                    <textarea id="foodListInput" class="theme-input flex-1 w-full p-4 resize-none min-h-[200px] font-sans text-base font-medium" placeholder="Enter foods here..."></textarea>
+                </div>
+                <div class="flex-1 flex flex-col items-center justify-center gap-6 border-t-4 lg:border-t-0 lg:border-l-4 pt-6 lg:pt-0 lg:pl-6" style="border-color: rgba(128,128,128,0.2);">
+                    <div class="h-40 w-full flex items-center justify-center theme-input border-dashed border-4 rounded-3xl p-4 text-center" style="border-color: var(--border-color);">
+                        <span id="foodResult" class="text-3xl lg:text-4xl font-black drop-shadow-lg uppercase leading-tight" style="color: var(--accent);">Ready to pick!</span>
+                    </div>
+                    <button onclick="pickFood()" id="pickFoodBtn" class="theme-button px-8 py-5 text-xl w-full">WHAT SHOULD I EAT?</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Random Number -->
+        <div id="rngTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Random Number</h2>
+            <div class="theme-panel p-12 flex flex-col items-center gap-8 text-center max-w-xl w-full">
+                <div class="flex gap-6 w-full justify-center items-center">
+                    <div class="flex flex-col text-left flex-1"><label class="text-xs font-black mb-2 opacity-70 uppercase tracking-widest">Min</label><input type="number" id="rngMin" value="1" class="theme-input w-full p-4 text-center text-2xl font-black"></div>
+                    <span class="text-4xl font-black opacity-50 mt-6">-</span>
+                    <div class="flex flex-col text-left flex-1"><label class="text-xs font-black mb-2 opacity-70 uppercase tracking-widest">Max</label><input type="number" id="rngMax" value="100" class="theme-input w-full p-4 text-center text-2xl font-black"></div>
+                </div>
+                <div class="h-40 w-full flex items-center justify-center theme-input mt-4 border-dashed border-4"><span id="rngResult" class="text-7xl font-black drop-shadow-lg" style="color: var(--accent);">?</span></div>
+                <button onclick="generateRNG()" class="theme-button px-10 py-5 text-2xl w-full mt-4">GENERATE</button>
+            </div>
+        </div>
+
+        <!-- TAB: Dice Roller -->
+        <div id="diceTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Roll the Dice</h2>
+            <div class="theme-panel p-12 flex flex-col items-center gap-10 text-center min-w-[380px]">
+                <div id="diceDisplay" class="w-40 h-40 theme-panel !border-8 flex flex-wrap p-5 justify-between content-between cursor-pointer shadow-2xl relative" onclick="rollDice()"></div>
+                <p id="diceResult" class="text-3xl font-black opacity-0 transition-opacity uppercase tracking-widest">Rolled a 6</p>
+                <button onclick="rollDice()" class="theme-button px-10 py-4 text-2xl w-full">ROLL DICE</button>
+            </div>
+        </div>
+
+        <!-- TAB: Coin Flipper -->
+        <div id="coinTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Flip a Coin</h2>
+            <div class="theme-panel p-12 flex flex-col items-center gap-12 text-center min-w-[380px]">
+                <div style="perspective: 1000px; width: 180px; height: 180px; cursor:pointer;" onclick="flipCoin()">
+                    <div id="coin" style="width: 100%; height: 100%; transition: transform 2s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; position: relative;">
+                        <div id="coinFront" style="position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; font-size: 5rem; font-weight: 900; border-radius: 50%; border: 10px solid var(--border-color); background: var(--bg-panel); color: var(--text-panel);">H</div>
+                        <div id="coinBack" style="position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; font-size: 5rem; font-weight: 900; border-radius: 50%; border: 10px solid var(--border-color); background: var(--bg-panel); color: var(--text-panel); transform: rotateY(180deg);">T</div>
+                    </div>
+                </div>
+                <p id="coinResult" class="text-4xl font-black opacity-0 transition-opacity uppercase tracking-widest">Heads!</p>
+                <button onclick="flipCoin()" class="theme-button px-10 py-4 text-2xl w-full">FLIP COIN</button>
+            </div>
+        </div>
+
+        <!-- TAB: Draw a Card -->
+        <div id="cardTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Draw a Card</h2>
+            <div class="theme-panel p-12 flex flex-col items-center gap-10 text-center min-w-[380px]">
+                <div id="cardContainer" class="card-container" onclick="drawCard()">
+                    <div class="card-inner">
+                        <div class="card-face card-back"></div>
+                        <div class="card-face card-front" id="cardFront">
+                            <div class="card-val" id="cardVal">A</div><div class="card-suit" id="cardSuit">♠</div>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="drawCard()" class="theme-button px-10 py-4 text-2xl w-full">DRAW CARD</button>
+            </div>
+        </div>
+
+        <!-- TAB: Random Letter -->
+        <div id="letterTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Random Letter</h2>
+            <div class="theme-panel p-12 flex flex-col items-center gap-10 text-center max-w-xl w-full">
+                <div class="h-56 w-full flex items-center justify-center theme-input border-dashed border-4"><span id="letterResult" class="text-[8rem] font-black drop-shadow-2xl uppercase" style="color: var(--accent);">A</span></div>
+                <button onclick="generateLetter()" class="theme-button px-10 py-5 text-2xl w-full">DRAW LETTER</button>
+            </div>
+        </div>
+
+        <!-- TAB: Magic 8-Ball -->
+        <div id="magic8Tab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Ask The Oracle</h2>
+            <div class="theme-panel p-12 flex flex-col items-center justify-center rounded-full mt-4 bg-opacity-20 !border-0 shadow-2xl">
+                <div id="magic8Ball" class="magic-8-ball" onclick="shake8Ball()">
+                    <div class="magic-8-window"><div id="magic8Triangle" class="magic-8-triangle"><span id="magic8Text" class="magic-8-text">8</span></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Calculator -->
+        <div id="calcTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Calculator</h2>
+            <div class="theme-panel p-6 max-w-sm w-full">
+                <div class="w-full h-20 mb-4 theme-input flex flex-col items-end justify-center p-4">
+                    <div id="calcHistory" class="text-sm opacity-60 font-mono h-5"></div>
+                    <div id="calcDisplay" class="text-3xl font-black font-mono tracking-widest overflow-hidden">0</div>
+                </div>
+                <div class="grid grid-cols-4 gap-3">
+                    <button class="theme-button !bg-red-500 !text-white p-4 text-xl" onclick="calcAction('C')">C</button>
+                    <button class="theme-button p-4 text-xl opacity-80" onclick="calcAction('()')">( )</button>
+                    <button class="theme-button p-4 text-xl opacity-80" onclick="calcAction('%')">%</button>
+                    <button class="theme-button p-4 text-xl opacity-80" style="color: var(--accent);" onclick="calcAction('/')">÷</button>
+                    
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('7')">7</button>
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('8')">8</button>
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('9')">9</button>
+                    <button class="theme-button p-4 text-xl opacity-80" style="color: var(--accent);" onclick="calcAction('*')">×</button>
+                    
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('4')">4</button>
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('5')">5</button>
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('6')">6</button>
+                    <button class="theme-button p-4 text-xl opacity-80" style="color: var(--accent);" onclick="calcAction('-')">-</button>
+                    
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('1')">1</button>
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('2')">2</button>
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('3')">3</button>
+                    <button class="theme-button p-4 text-xl opacity-80" style="color: var(--accent);" onclick="calcAction('+')">+</button>
+                    
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('±')">±</button>
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('0')">0</button>
+                    <button class="theme-button !bg-transparent !text-current p-4 text-xl" onclick="calcAction('.')">.</button>
+                    <button class="theme-button p-4 text-xl" onclick="calcAction('=')">=</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Stopwatch -->
+        <div id="stopwatchTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Stopwatch</h2>
+            <div class="theme-panel p-10 flex flex-col items-center gap-8 max-w-lg w-full">
+                <div class="w-full flex items-center justify-center py-6 theme-input border-4 rounded-3xl" style="border-color: var(--border-color);">
+                    <span id="swDisplay" class="text-6xl font-black font-mono tracking-widest" style="color: var(--accent);">00:00.00</span>
+                </div>
+                <div class="flex gap-4 w-full">
+                    <button onclick="toggleStopwatch()" id="swStartBtn" class="theme-button flex-1 py-4 text-xl">START</button>
+                    <button onclick="lapStopwatch()" id="swLapBtn" class="theme-button flex-1 py-4 text-xl opacity-50" disabled>LAP</button>
+                    <button onclick="resetStopwatch()" class="theme-button flex-1 py-4 text-xl !bg-red-500 !text-white">RESET</button>
+                </div>
+                <div class="w-full mt-4 max-h-48 overflow-y-auto theme-input p-2 rounded-xl flex flex-col gap-1" id="swLaps">
+                    <!-- Laps injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Password Generator -->
+        <div id="passTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Secure Password</h2>
+            <div class="theme-panel p-12 flex flex-col items-center gap-6 text-center max-w-2xl w-full">
+                <div class="w-full relative">
+                    <input type="text" id="passResult" class="theme-input w-full p-6 text-center text-3xl font-mono font-bold tracking-widest mb-2" readonly placeholder="Click Generate">
+                    <button onclick="copyText('passResult', event.target)" class="absolute right-4 top-4 theme-button !p-3 text-sm">COPY</button>
+                </div>
+                <div class="w-full text-left flex flex-col gap-4 mt-2">
+                    <div class="flex justify-between items-center bg-black bg-opacity-5 p-4 rounded-xl border" style="border-color: var(--border-color);">
+                        <label class="font-black uppercase tracking-widest text-lg">Length: <span id="passLenDisplay" style="color: var(--accent);">16</span></label>
+                        <input type="range" id="passLen" min="8" max="64" value="16" class="w-1/2 accent-blue-600 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" oninput="document.getElementById('passLenDisplay').innerText = this.value">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 text-sm font-bold uppercase tracking-wider mt-2">
+                        <label class="flex items-center gap-3 cursor-pointer theme-input p-3"><input type="checkbox" id="chkUpper" checked class="w-5 h-5"> Uppercase</label>
+                        <label class="flex items-center gap-3 cursor-pointer theme-input p-3"><input type="checkbox" id="chkLower" checked class="w-5 h-5"> Lowercase</label>
+                        <label class="flex items-center gap-3 cursor-pointer theme-input p-3"><input type="checkbox" id="chkNum" checked class="w-5 h-5"> Numbers</label>
+                        <label class="flex items-center gap-3 cursor-pointer theme-input p-3"><input type="checkbox" id="chkSym" checked class="w-5 h-5"> Symbols</label>
+                    </div>
+                </div>
+                <button onclick="generatePassword()" class="theme-button px-10 py-5 text-2xl w-full mt-4">GENERATE PASSWORD</button>
+            </div>
+        </div>
+
+        <!-- TAB: Color Picker -->
+        <div id="colorTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Random Color</h2>
+            <div class="theme-panel p-12 flex flex-col items-center gap-6 text-center max-w-xl w-full">
+                <div id="colorPreview" class="w-full h-40 rounded-2xl border-4 shadow-inner transition-colors duration-300 flex items-center justify-center" style="border-color: var(--border-color); background-color: #888888;">
+                    <span id="colorHex" class="text-4xl font-black text-white mix-blend-difference drop-shadow-md tracking-widest">#888888</span>
+                </div>
+                <div class="flex gap-4 w-full">
+                    <input type="text" id="colorRGB" class="theme-input flex-1 p-4 text-center text-xl font-bold font-mono" readonly value="rgb(136, 136, 136)">
+                    <button onclick="copyText('colorHex', event.target, true)" class="theme-button px-6">COPY HEX</button>
+                </div>
+                <button onclick="generateColor()" class="theme-button px-10 py-5 text-2xl w-full mt-2">GENERATE COLOR</button>
+            </div>
+        </div>
+
+        <!-- TAB: Word Counter -->
+        <div id="wordCountTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Word Counter</h2>
+            <div class="theme-panel p-8 flex flex-col gap-6 max-w-4xl w-full">
+                <div class="grid grid-cols-3 gap-4 text-center">
+                    <div class="theme-input p-4 rounded-xl flex flex-col"><span class="text-sm font-bold uppercase opacity-70">Words</span><span id="wcWords" class="text-3xl font-black" style="color: var(--accent);">0</span></div>
+                    <div class="theme-input p-4 rounded-xl flex flex-col"><span class="text-sm font-bold uppercase opacity-70">Characters</span><span id="wcChars" class="text-3xl font-black" style="color: var(--accent);">0</span></div>
+                    <div class="theme-input p-4 rounded-xl flex flex-col"><span class="text-sm font-bold uppercase opacity-70">No Spaces</span><span id="wcNoSpace" class="text-3xl font-black" style="color: var(--accent);">0</span></div>
+                </div>
+                <textarea id="wcInput" class="theme-input w-full p-6 min-h-[300px] resize-y text-lg font-sans" placeholder="Type or paste text here..." oninput="updateWordCount()"></textarea>
+                <div class="flex justify-end gap-4">
+                    <button onclick="document.getElementById('wcInput').value=''; updateWordCount();" class="theme-button px-6 py-2 !bg-red-500 !text-white">CLEAR</button>
+                    <button onclick="copyText('wcInput', event.target)" class="theme-button px-6 py-2">COPY TEXT</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Case Converter -->
+        <div id="caseTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Case Converter</h2>
+            <div class="theme-panel p-8 flex flex-col gap-6 max-w-4xl w-full">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <button class="theme-button py-3 text-xs" onclick="convertCase('upper')">UPPERCASE</button>
+                    <button class="theme-button py-3 text-xs" onclick="convertCase('lower')">lowercase</button>
+                    <button class="theme-button py-3 text-xs" onclick="convertCase('title')">Title Case</button>
+                    <button class="theme-button py-3 text-xs" onclick="convertCase('alt')">aLtErNaTiNg</button>
+                </div>
+                <textarea id="caseInput" class="theme-input w-full p-6 min-h-[250px] resize-y text-lg font-sans" placeholder="Type or paste text here to convert..."></textarea>
+                <button onclick="copyText('caseInput', event.target)" class="theme-button px-10 py-4 w-full">COPY RESULT</button>
+            </div>
+        </div>
+
+        <!-- TAB: Base64 -->
+        <div id="base64Tab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Base64 Tool</h2>
+            <div class="theme-panel p-8 flex flex-col gap-6 max-w-4xl w-full">
+                <div class="flex flex-col md:flex-row gap-6">
+                    <div class="flex-1 flex flex-col gap-2">
+                        <label class="text-sm font-bold uppercase opacity-70">Plain Text</label>
+                        <textarea id="b64Plain" class="theme-input w-full p-4 h-48 resize-none font-mono text-sm" placeholder="Text to encode..." oninput="handleBase64('encode')"></textarea>
+                    </div>
+                    <div class="flex flex-col justify-center gap-4 hidden md:flex">
+                        <span class="text-2xl opacity-50">↔️</span>
+                    </div>
+                    <div class="flex-1 flex flex-col gap-2">
+                        <label class="text-sm font-bold uppercase opacity-70">Base64 Encoded</label>
+                        <textarea id="b64Encoded" class="theme-input w-full p-4 h-48 resize-none font-mono text-sm" placeholder="Base64 to decode..." oninput="handleBase64('decode')"></textarea>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="document.getElementById('b64Plain').value=''; document.getElementById('b64Encoded').value='';" class="theme-button px-6 py-3 flex-1 !bg-red-500 !text-white">CLEAR ALL</button>
+                    <button onclick="copyText('b64Encoded', event.target)" class="theme-button px-6 py-3 flex-1">COPY BASE64</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Rock Paper Scissors -->
+        <div id="rpsTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Rock Paper Scissors</h2>
+            <div class="theme-panel p-12 flex flex-col items-center gap-8 text-center max-w-3xl w-full">
+                <div class="flex justify-between w-full items-center mb-8 px-8">
+                    <div class="flex flex-col items-center gap-4"><span class="text-xl font-black uppercase tracking-widest opacity-70">YOU</span><div id="rpsPlayer" class="text-8xl transition-transform">🤔</div></div>
+                    <div class="flex flex-col items-center gap-2"><span class="text-4xl font-black uppercase text-red-500 italic">VS</span><span id="rpsResultText" class="text-2xl font-black uppercase tracking-widest bg-black bg-opacity-10 px-4 py-2 rounded border" style="border-color: var(--border-color);">Choose!</span></div>
+                    <div class="flex flex-col items-center gap-4"><span class="text-xl font-black uppercase tracking-widest opacity-70">CPU</span><div id="rpsCpu" class="text-8xl">🤖</div></div>
+                </div>
+                <div class="flex gap-6 w-full justify-center">
+                    <button onclick="playRPS('rock')" class="theme-button flex-1 py-6 text-5xl hover:scale-110">✊</button>
+                    <button onclick="playRPS('paper')" class="theme-button flex-1 py-6 text-5xl hover:scale-110">✋</button>
+                    <button onclick="playRPS('scissors')" class="theme-button flex-1 py-6 text-5xl hover:scale-110">✌️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Tic-Tac-Toe -->
+        <div id="tttTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Tic-Tac-Toe</h2>
+            <div class="theme-panel p-10 flex flex-col items-center gap-6 max-w-lg w-full">
+                <div class="flex justify-between w-full px-4 mb-2">
+                    <span id="tttStatus" class="text-2xl font-black uppercase tracking-widest" style="color: var(--accent);">Player X's Turn</span>
+                    <button onclick="initTTT()" class="text-sm font-bold uppercase opacity-70 hover:opacity-100">Reset Board</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2 w-full aspect-square max-w-[350px] p-2 bg-black bg-opacity-10 rounded-xl" id="tttBoard">
+                    <!-- Cells injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Reaction Test -->
+        <div id="reactionTab" class="tab-content flex-col items-center justify-center gap-8 min-h-full w-full">
+            <h2 class="text-5xl font-black uppercase text-center drop-shadow-lg">Reaction Test</h2>
+            <div class="theme-panel p-2 flex flex-col items-center max-w-4xl w-full h-[60vh] rounded-3xl overflow-hidden shadow-2xl">
+                <div id="reactionBox" class="w-full h-full rounded-2xl flex flex-col items-center justify-center text-center p-8 !bg-blue-500 !text-white" onclick="handleReactionClick()">
+                    <span id="reactionIcon" class="text-7xl mb-4">⚡</span>
+                    <h3 id="reactionTitle" class="text-4xl font-black uppercase tracking-widest mb-2">Reaction Time Test</h3>
+                    <p id="reactionSub" class="text-xl font-bold opacity-80">When the red box turns green, click as quickly as you can.<br><br>Click anywhere to start.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Winner Modal (Wheel) -->
+    <div id="winnerModal" class="hidden fixed inset-0 bg-black bg-opacity-80 z-50 flex justify-center items-center backdrop-blur-md transition-opacity duration-300">
+        <div id="winnerCard" class="theme-panel p-16 text-center transform scale-95 transition-transform duration-500 max-w-3xl w-full mx-4 border-8" style="border-color: var(--accent);">
+            <h2 class="text-4xl font-black mb-4 opacity-80 uppercase tracking-widest">We have a Winner!</h2>
+            <div id="winnerText" class="text-7xl lg:text-8xl font-black my-12 py-6 break-words leading-tight" style="color: var(--accent); text-shadow: 0 10px 20px rgba(0,0,0,0.4);">Name</div>
+            <button onclick="closeModal()" class="theme-button px-16 py-6 text-3xl w-full max-w-md">AWESOME!</button>
+        </div>
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        // --- State ---
+        let currentMode = 'normal'; // 'normal' | 'food'
+        let currentThemeKey = 'classic';
+        let activeTabId = 'wheelTab';
+        
+        // --- DATA ---
+        const foodDatabase = {
+            breakfast: ["Eggs & Bacon", "Pancakes", "Waffles", "Cereal", "Oatmeal", "Toast & Jam", "Bagel with Cream Cheese", "Smoothie", "Fruit Salad", "Breakfast Burrito"],
+            lunch: ["Turkey Sandwich", "Caesar Salad", "Chicken Wrap", "Tomato Soup", "Grilled Cheese", "Leftovers", "BLT", "Mac & Cheese", "Quesadilla", "Tuna Salad"],
+            dinner: ["Spaghetti & Meatballs", "Steak & Potatoes", "Chicken Stir Fry", "Pizza", "Tacos", "Roast Chicken", "Salmon & Rice", "Burger & Fries", "Curry", "Sushi"],
+            snacks: ["Potato Chips", "Popcorn", "Pretzels", "Apple Slices", "Granola Bar", "Mixed Nuts", "Yogurt", "Cheese Sticks", "Crackers", "Carrots & Hummus"],
+            dessert: ["Vanilla Ice Cream", "Chocolate Brownie", "Chocolate Chip Cookie", "Cheesecake", "Apple Pie", "Cupcake", "Pudding", "Donut", "Mousse", "Fruit Tart"]
+        };
+
+        // --- THEME ENGINE ---
+        const NORMAL_THEMES = [
+            {id: 'classic', name: '1. Classic Light'}, {id: 'moderndark', name: '2. Modern Dark'},
+            {id: 'starwars', name: '3. Star Wars'}, {id: 'minecraft', name: '4. Minecraft'},
+            {id: 'synthwave', name: '5. Neon Synthwave'}, {id: 'cyberpunk', name: '6. Cyberpunk'},
+            {id: 'fantasy', name: '7. Fantasy RPG'}, {id: 'ocean', name: '8. Deep Ocean'},
+            {id: 'kawaii', name: '9. Kawaii Pastel'}, {id: 'casino', name: '10. Casino Royale'},
+            {id: 'hacker', name: '11. Hacker Terminal'}
+        ];
+
+        const FOOD_THEMES = [
+            {id: 'pizza', name: '🍕 Pizza Party'}, {id: 'sushi', name: '🍣 Neon Sushi'},
+            {id: 'burger', name: '🍔 Classic Burger'}, {id: 'icecream', name: '🍦 Pastel Ice Cream'},
+            {id: 'taco', name: '🌮 Taco Fiesta'}
+        ];
+
+        const THEME_CONFIG = {
+            classic: { colors: ['#EF476F', '#FFD166', '#06D6A0', '#118AB2', '#073B4C', '#9D4EDD', '#F78C6B', '#83D483'], text: '#ffffff', line: '#ffffff', drawPointer: drawBasicPointer, bgType: 'none' },
+            moderndark: { colors: ['#1e293b', '#334155', '#475569', '#64748b', '#0f172a'], text: '#f8fafc', line: '#f8fafc', drawPointer: drawBasicPointer, bgType: 'none' },
+            starwars: { colors: ['#000000', '#111111', '#1a1a1a', '#222222', '#050505'], text: '#ffe81f', line: '#ffe81f', drawPointer: drawLightsaberPointer, bgType: 'stars' },
+            minecraft: { colors: ['#5b8731', '#866043', '#9e9e9e', '#51ebd6', '#212121', '#ffc107', '#D18B50'], text: '#ffffff', line: '#000000', drawPointer: drawDiamondSwordPointer, bgType: 'blocks' },
+            synthwave: { colors: ['#2b023d', '#4a0e69', '#6e1194', '#9911c4'], text: '#00ffff', line: '#ff00ff', drawPointer: drawNeonPointer, bgType: 'grid' },
+            cyberpunk: { colors: ['#ff003c', '#000000', '#00f0ff', '#141414'], text: '#fce205', line: '#fce205', drawPointer: drawKatanaPointer, bgType: 'glitch' },
+            fantasy: { colors: ['#8b2520', '#6b1c18', '#3a2818', '#543b24', '#705132', '#8c6841'], text: '#f4ebd8', line: '#d4af37', drawPointer: drawDaggerPointer, bgType: 'embers' },
+            ocean: { colors: ['#0077be', '#00a86b', '#001f3f', '#7fdbff', '#01579b'], text: '#ffffff', line: '#00ffcc', drawPointer: drawTridentPointer, bgType: 'bubbles' },
+            kawaii: { colors: ['#ffb7b2', '#ffdac1', '#e2f0cb', '#b5ead7', '#c7ceea'], text: '#d36a8e', line: '#ffffff', drawPointer: drawWandPointer, bgType: 'clouds' },
+            casino: { colors: ['#013220', '#8b0000', '#01442c', '#a50000'], text: '#ffffff', line: '#d4af37', drawPointer: drawRoulettePointer, bgType: 'cards' },
+            hacker: { colors: ['#000000', '#0a0a0a', '#050505', '#111111'], text: '#00ff00', line: '#00ff00', drawPointer: drawTerminalPointer, bgType: 'matrix' },
+            pizza: { colors: ['#ff4500', '#ff8c00', '#ffd700', '#8b0000'], text: '#ffffff', line: '#8b0000', drawPointer: drawPizzaPointer, bgType: 'embers' },
+            sushi: { colors: ['#ff7e67', '#ffffff', '#4a5d23', '#222222'], text: '#1a2f23', line: '#ff7e67', drawPointer: drawChopsticksPointer, bgType: 'bubbles' },
+            burger: { colors: ['#f5deb3', '#8b4513', '#32cd32', '#ff6347', '#ffd700'], text: '#ffffff', line: '#ffffff', drawPointer: drawSpatulaPointer, bgType: 'none' },
+            icecream: { colors: ['#ffb7b2', '#e2f0cb', '#f4ebd8', '#c7ceea'], text: '#6b4c9a', line: '#ffffff', drawPointer: drawSpoonPointer, bgType: 'clouds' },
+            taco: { colors: ['#ffd700', '#32cd32', '#ff4500', '#8b4513'], text: '#ffffff', line: '#8b4513', drawPointer: drawTacoPointer, bgType: 'grid' }
+        };
+
+        const themeSelector = document.getElementById('themeSelector');
+        const wheelCanvas = document.getElementById('wheel');
+        const ctx = wheelCanvas.getContext('2d');
+        const namesInput = document.getElementById('namesInput');
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        
+        let names = []; let currentAngle = 0; let isSpinning = false;
+        
+        // --- Initialization ---
+        function init() {
+            namesInput.value = "Alice\nBob\nCharlie\nDavid\nEve\nFrank"; updateNamesList();
+            themeSelector.addEventListener('change', (e) => applyTheme(e.target.value));
+            namesInput.addEventListener('input', () => { if(!isSpinning) { updateNamesList(); drawWheel(); } });
+            window.addEventListener('resize', () => { resizeBgCanvas(); drawWheel(); });
+
+            populateThemeDropdown(); resizeBgCanvas(); applyTheme('classic');
+            renderDice(6); loadFoodCategory(); initTTT();
+            requestAnimationFrame(animateBackground);
+        }
+
+        // --- Mode & Navigation ---
+        function toggleMode() {
+            const body = document.body; const modeLabel = document.getElementById('modeLabel');
+            if (currentMode === 'normal') {
+                currentMode = 'food'; body.classList.add('food-mode-active'); modeLabel.innerText = "Food Mode 🍕";
+                document.querySelectorAll('.tool-normal').forEach(el => el.classList.add('hidden'));
+                document.querySelectorAll('.tool-food').forEach(el => el.classList.remove('hidden'));
+                if(activeTabId !== 'wheelTab' && activeTabId !== 'foodPickerTab') switchTab('wheelTab');
+            } else {
+                currentMode = 'normal'; body.classList.remove('food-mode-active'); modeLabel.innerText = "Normal Mode";
+                document.querySelectorAll('.tool-normal').forEach(el => el.classList.remove('hidden'));
+                document.getElementById('btn-foodPickerTab').classList.add('hidden');
+                if(activeTabId === 'foodPickerTab') switchTab('wheelTab');
+            }
+            populateThemeDropdown(); applyTheme(themeSelector.value);
+        }
+
+        function populateThemeDropdown() {
+            themeSelector.innerHTML = ''; const list = currentMode === 'normal' ? NORMAL_THEMES : FOOD_THEMES;
+            list.forEach(t => { const opt = document.createElement('option'); opt.value = t.id; opt.innerText = t.name; themeSelector.appendChild(opt); });
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active');
+            activeTabId = tabId;
+            if(tabId === 'wheelTab') setTimeout(drawWheel, 10);
+        }
+
+        function applyTheme(themeKey) {
+            currentThemeKey = themeKey; document.body.className = `theme-${themeKey} flex flex-col lg:flex-row h-screen overflow-hidden`;
+            if (currentMode === 'food') document.body.classList.add('food-mode-active');
+            if(activeTabId === 'wheelTab') drawWheel();
+            if(activeTabId === 'diceTab') renderDice(parseInt(document.getElementById('diceResult').innerText.replace(/\D/g,'')) || 6);
+            updateCoinFaces(themeKey);
+            bgParticles = []; initBackgroundParticles(themeKey);
+        }
+
+        function updateCoinFaces(theme) {
+            const front = document.getElementById('coinFront'); const back = document.getElementById('coinBack');
+            front.innerHTML = 'H'; back.innerHTML = 'T';
+            if(theme === 'starwars') { front.innerHTML = '帝国'; back.innerHTML = '反乱'; }
+            else if(theme === 'minecraft') { front.innerHTML = 'Au'; back.innerHTML = 'Ag'; front.style.background = '#ffd700'; back.style.background = '#c0c0c0'; }
+            else if(theme === 'casino') { front.innerHTML = '♠'; back.innerHTML = '♥'; front.style.color = '#000'; back.style.color = '#f00'; front.style.background = '#fff'; back.style.background = '#fff'; }
+            else if(theme === 'ocean') { front.innerHTML = '🔱'; back.innerHTML = '⚓'; }
+            else { front.style.background = 'var(--bg-panel)'; front.style.color = 'var(--text-panel)'; back.style.background = 'var(--bg-panel)'; back.style.color = 'var(--text-panel)'; }
+        }
+
+        // --- DYNAMIC BACKGROUND ENGINE ---
+        let bgParticles = []; function resizeBgCanvas() { bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight; }
+        function initBackgroundParticles(theme) {
+            const type = THEME_CONFIG[theme].bgType; const count = window.innerWidth < 768 ? 20 : 50;
+            if (type === 'stars') for(let i=0; i<150; i++) bgParticles.push({ x: Math.random()*bgCanvas.width, y: Math.random()*bgCanvas.height, s: Math.random()*3, v: Math.random()*2+0.5 });
+            else if (type === 'matrix') { const cols = Math.floor(bgCanvas.width / 20); for(let i=0; i<cols; i++) bgParticles.push({ x: i*20, y: Math.random()*bgCanvas.height, v: Math.random()*5+2, char: String.fromCharCode(0x30A0 + Math.random()*96) }); }
+            else if (type === 'bubbles' || type === 'clouds') for(let i=0; i<count; i++) bgParticles.push({ x: Math.random()*bgCanvas.width, y: bgCanvas.height + Math.random()*200, s: Math.random()*15+5, v: Math.random()*2+1 });
+            else if (type === 'embers') for(let i=0; i<count; i++) bgParticles.push({ x: Math.random()*bgCanvas.width, y: bgCanvas.height + Math.random()*100, s: Math.random()*5+2, v: Math.random()*4+2, o: Math.random() });
+        }
+        function animateBackground() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height); const type = THEME_CONFIG[currentThemeKey].bgType;
+            if (type === 'stars') { bgCtx.fillStyle = '#ffffff'; bgParticles.forEach(p => { bgCtx.beginPath(); bgCtx.arc(p.x, p.y, p.s, 0, Math.PI*2); bgCtx.fill(); p.y += p.v; if(p.y > bgCanvas.height) { p.y = 0; p.x = Math.random()*bgCanvas.width; } }); }
+            else if (type === 'matrix') { bgCtx.fillStyle = 'rgba(0, 0, 0, 0.05)'; bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height); bgCtx.fillStyle = '#0F0'; bgCtx.font = '15px monospace'; bgParticles.forEach(p => { bgCtx.fillText(p.char, p.x, p.y); p.y += p.v; if(p.y > bgCanvas.height && Math.random() > 0.97) p.y = 0; if(Math.random() > 0.9) p.char = String.fromCharCode(0x30A0 + Math.random()*96); }); }
+            else if (type === 'bubbles' || type === 'clouds') { bgCtx.fillStyle = type === 'bubbles' ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.4)'; bgParticles.forEach(p => { bgCtx.beginPath(); bgCtx.arc(p.x, p.y, p.s, 0, Math.PI*2); bgCtx.fill(); p.y -= p.v; p.x += Math.sin(p.y/30); if(p.y < -30) { p.y = bgCanvas.height + 30; p.x = Math.random()*bgCanvas.width; } }); }
+            else if (type === 'embers') { bgParticles.forEach(p => { bgCtx.fillStyle = currentThemeKey === 'pizza' ? `rgba(255, 200, 0, ${p.o})` : `rgba(255, 100, 0, ${p.o})`; bgCtx.beginPath(); bgCtx.arc(p.x, p.y, p.s, 0, Math.PI*2); bgCtx.fill(); p.y -= p.v; p.x += Math.sin(p.y/20)*3; p.o -= 0.015; if(p.o <= 0) { p.y = bgCanvas.height + 10; p.x = Math.random()*bgCanvas.width; p.o = 1; } }); }
+            requestAnimationFrame(animateBackground);
+        }
+
+        // --- WHEEL LOGIC (TRULY RANDOM - BIAS REMOVED) ---
+        function updateNamesList() {
+            const rawNames = namesInput.value.split('\n'); names = rawNames.map(n => n.trim()).filter(n => n.length > 0);
+            document.getElementById('entryCount').innerText = `${names.length} entries`; if (names.length === 0) names = ["Add Names!"];
+        }
+
+        function drawWheel() {
+            if (!wheelCanvas.offsetParent) return; const cx = wheelCanvas.width / 2, cy = wheelCanvas.height / 2; const radius = Math.min(cx, cy) - 50;
+            ctx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height); if (names.length === 0) return;
+            const sliceAngle = (2 * Math.PI) / names.length; const config = THEME_CONFIG[currentThemeKey];
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(currentAngle);
+            for (let i = 0; i < names.length; i++) {
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, radius, i * sliceAngle, (i + 1) * sliceAngle);
+                ctx.fillStyle = config.colors[i % config.colors.length]; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = config.line; ctx.stroke();
+                ctx.save(); ctx.rotate(i * sliceAngle + sliceAngle / 2); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                let fontSize = Math.max(20, Math.min(55, (radius * 2 * Math.PI) / names.length * 0.4));
+                if(currentThemeKey === 'minecraft' || currentThemeKey === 'hacker') fontSize *= 0.6;
+                ctx.fillStyle = config.text; if(currentThemeKey === 'sushi' && ctx.fillStyle === config.colors[i % config.colors.length]) ctx.fillStyle = '#1a2f23';
+                const fontFam = getComputedStyle(document.body).getPropertyValue('--font-main').trim() || 'sans-serif';
+                ctx.font = `bold ${fontSize}px ${fontFam}`;
+                let text = names[i].length > 20 ? names[i].substring(0, 18) + '...' : names[i];
+                ctx.fillText(text, radius - 40, 0, radius - 100); ctx.restore();
+            }
+            ctx.restore();
+            ctx.beginPath(); ctx.arc(cx, cy, 40, 0, 2 * Math.PI); ctx.fillStyle = config.line; ctx.fill();
+            ctx.beginPath(); ctx.arc(cx, cy, 25, 0, 2 * Math.PI); ctx.fillStyle = config.colors[0]; ctx.fill();
+            config.drawPointer(ctx, wheelCanvas.width - 20, cy);
+        }
+
+        function spinWheel() {
+            if (isSpinning || names.length === 0 || names[0] === "Add Names!") return;
+            isSpinning = true; document.getElementById('spinBtn').classList.add('opacity-50', 'pointer-events-none'); wheelCanvas.style.pointerEvents = 'none';
+
+            // TRULY RANDOM SELECTION (Bias removed)
+            const targetIndex = Math.floor(Math.random() * names.length);
+
+            const sliceAngle = (2 * Math.PI) / names.length; const randomOffset = sliceAngle * (0.1 + Math.random() * 0.8);
+            const currentMod = currentAngle % (2 * Math.PI); const targetMod = (2 * Math.PI) - (targetIndex * sliceAngle + randomOffset);
+            let distance = targetMod - currentMod; if (distance < 0) distance += 2 * Math.PI;
+
+            const extraSpins = 8 + Math.floor(Math.random() * 5); const totalRotation = distance + (extraSpins * 2 * Math.PI);
+            const startAngle = currentAngle; const endAngle = currentAngle + totalRotation;
+            const duration = 6000 + Math.random() * 2000; const startTime = performance.now();
+
+            function animate(now) {
+                const elapsed = now - startTime; let progress = Math.min(elapsed / duration, 1);
+                const easeOut = 1 - Math.pow(1 - progress, 5); 
+                currentAngle = startAngle + totalRotation * easeOut; drawWheel();
+
+                if (progress < 1) requestAnimationFrame(animate);
+                else {
+                    isSpinning = false; document.getElementById('spinBtn').classList.remove('opacity-50', 'pointer-events-none'); wheelCanvas.style.pointerEvents = 'auto';
+                    showWinner(names[targetIndex]);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // --- POINTERS ---
+        function drawBasicPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(50, -20); ctx.lineTo(50, 20); ctx.closePath(); ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim(); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--text-main').trim(); ctx.stroke(); ctx.restore(); }
+        function drawLightsaberPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#aaa'; ctx.fillRect(10, -8, 40, 16); ctx.fillStyle = '#333'; ctx.fillRect(15, -8, 5, 16); ctx.fillRect(30, -8, 3, 16); ctx.shadowBlur = 30; ctx.shadowColor = '#0f0'; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(10, -5); ctx.lineTo(-50, -4); ctx.lineTo(-60, 0); ctx.lineTo(-50, 4); ctx.lineTo(10, 5); ctx.fill(); ctx.restore(); }
+        function drawDiamondSwordPointer(ctx, x, y) { ctx.save(); ctx.translate(x+10, y); const s = 5; ctx.fillStyle = '#8b4513'; ctx.fillRect(4*s, -1*s, 4*s, 2*s); ctx.fillStyle = '#51ebd6'; ctx.fillRect(8*s, -2*s, 2*s, 4*s); ctx.fillRect(3*s, -4*s, 2*s, 8*s); ctx.fillStyle = '#1e8f80'; ctx.fillRect(4*s, -4*s, 1*s, 8*s); ctx.fillStyle = '#e0ffff'; ctx.fillRect(-8*s, -2*s, 11*s, 4*s); ctx.fillStyle = '#51ebd6'; ctx.fillRect(-8*s, -1*s, 11*s, 2*s); ctx.fillStyle = '#e0ffff'; ctx.fillRect(-10*s, -1*s, 2*s, 2*s); ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeRect(-10*s, -2*s, 14*s, 4*s); ctx.restore(); }
+        function drawNeonPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.shadowBlur = 20; ctx.shadowColor = '#00ffff'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(50, -25); ctx.lineTo(50, 25); ctx.closePath(); ctx.fillStyle = 'rgba(0, 255, 255, 0.4)'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#ff00ff'; ctx.stroke(); ctx.restore(); }
+        function drawDaggerPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(30, -12); ctx.lineTo(30, 12); ctx.closePath(); ctx.fillStyle = '#a9a9a9'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#222'; ctx.stroke(); ctx.fillStyle = '#111'; ctx.fillRect(5, -2, 20, 4); ctx.fillStyle = '#d4af37'; ctx.fillRect(28, -20, 6, 40); ctx.fillStyle = '#4a3018'; ctx.fillRect(34, -6, 20, 12); ctx.restore(); }
+        function drawTerminalPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#0f0'; ctx.fillRect(0, -15, 30, 30); ctx.fillStyle = '#000'; ctx.font = 'bold 24px VT323'; ctx.fillText('<', 20, 8); ctx.restore(); }
+        function drawKatanaPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.shadowBlur = 15; ctx.shadowColor = '#ff003c'; ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(30, -5); ctx.lineTo(30, 5); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#00f0ff'; ctx.stroke(); ctx.fillStyle = '#111'; ctx.fillRect(30, -6, 25, 12); ctx.fillStyle = '#fce205'; ctx.fillRect(35, -6, 3, 12); ctx.fillRect(45, -6, 3, 12); ctx.restore(); }
+        function drawTridentPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#d4af37'; ctx.fillRect(10, -4, 50, 8); ctx.beginPath(); ctx.moveTo(10, -20); ctx.quadraticCurveTo(0, 0, 10, 20); ctx.lineWidth=6; ctx.strokeStyle='#d4af37'; ctx.stroke(); ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, -4); ctx.lineTo(10, 4); ctx.fill(); ctx.beginPath(); ctx.moveTo(-5, -20); ctx.lineTo(10, -22); ctx.lineTo(10, -18); ctx.fill(); ctx.beginPath(); ctx.moveTo(-5, 20); ctx.lineTo(10, 18); ctx.lineTo(10, 22); ctx.fill(); ctx.restore(); }
+        function drawWandPointer(ctx, x, y) { ctx.save(); ctx.translate(x+10, y); ctx.fillStyle = '#ffb7b2'; ctx.fillRect(0, -5, 40, 10); ctx.beginPath(); ctx.arc(-10, 0, 15, 0, Math.PI*2); ctx.fillStyle = '#fce205'; ctx.fill(); ctx.shadowBlur = 15; ctx.shadowColor = '#fff'; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-10, -25); ctx.lineTo(-5, -10); ctx.lineTo(10, -10); ctx.lineTo(-2, 0); ctx.lineTo(5, 15); ctx.lineTo(-10, 5); ctx.lineTo(-25, 15); ctx.lineTo(-18, 0); ctx.lineTo(-30, -10); ctx.lineTo(-15, -10); ctx.closePath(); ctx.fill(); ctx.restore(); }
+        function drawRoulettePointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(40, -20); ctx.lineTo(40, 20); ctx.fillStyle = '#d4af37'; ctx.fill(); ctx.beginPath(); ctx.arc(-10, 0, 12, 0, Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowBlur = 8; ctx.shadowColor = '#000'; ctx.stroke(); ctx.restore(); }
+        function drawPizzaPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(40, -25); ctx.lineTo(40, 25); ctx.closePath(); ctx.fillStyle = '#ff8c00'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#d2b48c'; ctx.beginPath(); ctx.moveTo(40, -25); ctx.lineTo(40, 25); ctx.stroke(); ctx.fillStyle = '#8b0000'; ctx.beginPath(); ctx.arc(10, 5, 4, 0, Math.PI*2); ctx.arc(20, -10, 4, 0, Math.PI*2); ctx.arc(30, 10, 4, 0, Math.PI*2); ctx.arc(0, -5, 4, 0, Math.PI*2); ctx.fill(); ctx.restore(); }
+        function drawChopsticksPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#d2b48c'; ctx.fillRect(-20, -8, 70, 4); ctx.fillRect(-20, 4, 70, 4); ctx.fillStyle = '#8b4513'; ctx.fillRect(40, -8, 10, 4); ctx.fillRect(40, 4, 10, 4); ctx.restore(); }
+        function drawSpatulaPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#111'; ctx.fillRect(20, -5, 30, 10); ctx.fillStyle = '#a9a9a9'; ctx.fillRect(-20, -15, 40, 30); ctx.fillStyle = '#1a1a1a'; ctx.fillRect(-10, -10, 20, 4); ctx.fillRect(-10, 0, 20, 4); ctx.fillRect(-10, 10, 20, 4); ctx.restore(); }
+        function drawSpoonPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#e0e0e0'; ctx.beginPath(); ctx.ellipse(-10, 0, 20, 15, 0, 0, Math.PI*2); ctx.fill(); ctx.fillRect(0, -4, 50, 8); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(-15, -5, 8, 4, Math.PI/6, 0, Math.PI*2); ctx.fill(); ctx.restore(); }
+        function drawTacoPointer(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#ffcc00'; ctx.beginPath(); ctx.arc(10, 0, 25, Math.PI/2, Math.PI*1.5); ctx.fill(); ctx.fillStyle = '#32cd32'; ctx.beginPath(); ctx.arc(0, 0, 20, Math.PI/2, Math.PI*1.5); ctx.fill(); ctx.fillStyle = '#8b4513'; ctx.beginPath(); ctx.arc(-5, 0, 15, Math.PI/2, Math.PI*1.5); ctx.fill(); ctx.fillStyle = '#ff0000'; ctx.fillRect(-5, -10, 6, 6); ctx.fillRect(-5, 5, 6, 6); ctx.restore(); }
+
+        function showWinner(name) { document.getElementById('winnerText').innerText = name; document.getElementById('winnerModal').classList.remove('hidden'); setTimeout(() => { document.getElementById('winnerCard').classList.remove('scale-95'); document.getElementById('winnerCard').classList.add('scale-100'); }, 10); }
+        function closeModal() { document.getElementById('winnerCard').classList.remove('scale-100'); document.getElementById('winnerCard').classList.add('scale-95'); setTimeout(() => document.getElementById('winnerModal').classList.add('hidden'), 500); }
+
+        // --- FOOD PICKER ---
+        function loadFoodCategory() { const cat = document.getElementById('foodCategory').value; document.getElementById('foodListInput').value = foodDatabase[cat].join('\n'); document.getElementById('foodResult').innerText = "Ready to pick!"; }
+        function pickFood() {
+            const btn = document.getElementById('pickFoodBtn'); const res = document.getElementById('foodResult');
+            const opts = document.getElementById('foodListInput').value.split('\n').map(i=>i.trim()).filter(i=>i.length>0);
+            if(opts.length===0) { res.innerText = "Add foods first!"; return; }
+            btn.disabled = true; btn.style.opacity = '0.5'; let c = 0;
+            const int = setInterval(() => {
+                res.innerText = opts[Math.floor(Math.random() * opts.length)]; res.style.transform = `scale(${1+Math.random()*0.1})`; c++;
+                if (c>30) { clearInterval(int); res.innerText = opts[Math.floor(Math.random() * opts.length)]; res.style.transform = 'scale(1.2) rotate(-2deg)'; setTimeout(()=>res.style.transform='scale(1) rotate(0deg)',300); btn.disabled = false; btn.style.opacity = '1'; }
+            }, 50);
+        }
+
+        // --- 8-BALL ---
+        function shake8Ball() {
+            const ball = document.getElementById('magic8Ball'); const tri = document.getElementById('magic8Triangle'); const txt = document.getElementById('magic8Text');
+            tri.style.opacity = '0'; let deg = 0; let c = 0;
+            const shake = setInterval(() => { deg = deg===0?10:(deg>0?-10:10); ball.style.transform = `rotate(${deg}deg)`; c++;
+                if(c>10) { clearInterval(shake); ball.style.transform = `rotate(0deg)`; const a = ["It is certain.", "Without a doubt.", "Yes.", "Most likely.", "Ask again later.", "Better not tell you now.", "Don't count on it.", "My reply is no.", "Very doubtful."]; txt.innerText = a[Math.floor(Math.random()*a.length)]; tri.style.opacity = '1'; }
+            }, 50);
+        }
+
+        // --- CARD ---
+        const suits = ['♠', '♥', '♦', '♣']; const vals = ['A','2','3','4','5','6','7','8','9','10','J','Q','K']; let cardFlipped = false;
+        function drawCard() {
+            const cont = document.getElementById('cardContainer'); const front = document.getElementById('cardFront'); cardFlipped = !cardFlipped;
+            if(cardFlipped) {
+                const s = suits[Math.floor(Math.random()*suits.length)]; const v = vals[Math.floor(Math.random()*vals.length)];
+                document.getElementById('cardSuit').innerText = s; document.getElementById('cardVal').innerText = v;
+                front.style.color = (s==='♥'||s==='♦') ? '#e53e3e' : 'var(--text-panel)'; cont.classList.add('flipped');
+            } else { cont.classList.remove('flipped'); setTimeout(drawCard, 500); }
+        }
+
+        // --- DICE ---
+        let isRolling = false;
+        function renderDice(num) {
+            const disp = document.getElementById('diceDisplay'); disp.innerHTML = ''; const c = getComputedStyle(document.body).getPropertyValue('--text-panel').trim();
+            const f = { 1: [[50,50]], 2: [[20,20], [80,80]], 3: [[20,20], [50,50], [80,80]], 4: [[20,20], [20,80], [80,20], [80,80]], 5: [[20,20], [20,80], [50,50], [80,20], [80,80]], 6: [[20,20], [20,50], [20,80], [80,20], [80,50], [80,80]] };
+            f[num].forEach(pos => { const d = document.createElement('div'); d.style.cssText = `position:absolute; width:22%; height:22%; border-radius:50%; background:${c}; left:calc(${pos[0]}% - 11%); top:calc(${pos[1]}% - 11%);`; disp.appendChild(d); });
+        }
+        function rollDice() {
+            if(isRolling) return; isRolling = true; document.getElementById('diceResult').style.opacity = '0';
+            const disp = document.getElementById('diceDisplay'); let r = 0;
+            const int = setInterval(() => { renderDice(Math.floor(Math.random()*6)+1); r++; disp.style.transform = `translate(${Math.random()*10-5}px, ${Math.random()*10-5}px) rotate(${Math.random()*20-10}deg)`;
+                if(r>12) { clearInterval(int); disp.style.transform = 'translate(0,0) rotate(0deg)'; const fn = Math.floor(Math.random()*6)+1; renderDice(fn); document.getElementById('diceResult').innerText = `Rolled a ${fn}!`; document.getElementById('diceResult').style.opacity = '1'; isRolling = false; }
+            }, 50);
+        }
+
+        // --- COIN ---
+        let coinRot = 0; let isFlipping = false;
+        function flipCoin() {
+            if(isFlipping) return; isFlipping = true; document.getElementById('coinResult').style.opacity = '0';
+            const heads = Math.random() > 0.5; coinRot += 6*360 + (heads ? (360-(coinRot%360)) : (180-(coinRot%360)));
+            document.getElementById('coin').style.transform = `rotateY(${coinRot}deg)`;
+            setTimeout(() => { document.getElementById('coinResult').innerText = heads ? "Heads!" : "Tails!"; document.getElementById('coinResult').style.opacity = '1'; isFlipping = false; }, 2000);
+        }
+
+        // --- RNG ---
+        function generateRNG() {
+            let min = parseInt(document.getElementById('rngMin').value)||0; let max = parseInt(document.getElementById('rngMax').value)||100;
+            if(min>max) [min,max] = [max,min]; const res = document.getElementById('rngResult'); res.style.opacity = '0.5'; let c = 0;
+            const int = setInterval(() => { res.innerText = Math.floor(Math.random()*(max-min+1))+min; c++; if(c>20) { clearInterval(int); res.style.opacity = '1'; res.style.transform = 'scale(1.3)'; setTimeout(()=>res.style.transform='scale(1)',300); } }, 40);
+        }
+
+        // --- PASSWORD ---
+        function generatePassword() {
+            const len = document.getElementById('passLen').value; let charSet = "";
+            if(document.getElementById('chkUpper').checked) charSet += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            if(document.getElementById('chkLower').checked) charSet += "abcdefghijklmnopqrstuvwxyz";
+            if(document.getElementById('chkNum').checked) charSet += "0123456789";
+            if(document.getElementById('chkSym').checked) charSet += "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+            if(charSet === "") charSet = "abcdefghijklmnopqrstuvwxyz"; 
+            let pass = ""; for(let i=0; i<len; i++) pass += charSet.charAt(Math.floor(Math.random() * charSet.length));
+            document.getElementById('passResult').value = pass;
+        }
+
+        // --- COLOR ---
+        function generateColor() {
+            const r = Math.floor(Math.random()*256); const g = Math.floor(Math.random()*256); const b = Math.floor(Math.random()*256);
+            const hex = "#" + (1<<24 | r<<16 | g<<8 | b).toString(16).slice(1).toUpperCase();
+            document.getElementById('colorPreview').style.backgroundColor = hex; document.getElementById('colorHex').innerText = hex; document.getElementById('colorRGB').value = `rgb(${r}, ${g}, ${b})`;
+        }
+
+        // --- ROCK PAPER SCISSORS ---
+        const rpsIcons = { 'rock': '✊', 'paper': '✋', 'scissors': '✌️' };
+        function playRPS(pChoice) {
+            const choices = ['rock', 'paper', 'scissors']; const cChoice = choices[Math.floor(Math.random()*3)];
+            const pElem = document.getElementById('rpsPlayer'); pElem.innerText = rpsIcons[pChoice]; pElem.style.transform = 'scale(1.5) rotate(-20deg)';
+            setTimeout(() => { pElem.style.transform = 'scale(1) rotate(0deg)'; document.getElementById('rpsCpu').innerText = rpsIcons[cChoice];
+                let res = "DRAW!"; if(pChoice !== cChoice) { if((pChoice==='rock'&&cChoice==='scissors')||(pChoice==='paper'&&cChoice==='rock')||(pChoice==='scissors'&&cChoice==='paper')) res = "YOU WIN!"; else res = "CPU WINS!"; }
+                document.getElementById('rpsResultText').innerText = res;
+            }, 300);
+        }
+
+        // --- LETTER ---
+        function generateLetter() {
+            const res = document.getElementById('letterResult'); res.style.opacity = '0.5'; let c = 0;
+            const int = setInterval(() => { res.innerText = String.fromCharCode(65+Math.floor(Math.random()*26)); c++; if(c>15) { clearInterval(int); res.style.opacity = '1'; res.style.transform = 'scale(1.3)'; setTimeout(()=>res.style.transform='scale(1)',300); } }, 50);
+        }
+
+        // --- CALCULATOR ---
+        let calcExpr = "";
+        function calcAction(val) {
+            const display = document.getElementById('calcDisplay'); const hist = document.getElementById('calcHistory');
+            if (val === 'C') { calcExpr = ""; display.innerText = "0"; hist.innerText = ""; return; }
+            if (val === '=') {
+                try { 
+                    // Replace symbols for eval safety/accuracy
+                    let evalExpr = calcExpr.replace(/×/g, '*').replace(/÷/g, '/');
+                    let res = new Function('return ' + evalExpr)(); 
+                    if(!isFinite(res)) res = "Error"; else res = Math.round(res * 100000000) / 100000000;
+                    hist.innerText = calcExpr + " ="; display.innerText = res; calcExpr = res.toString();
+                } catch(e) { display.innerText = "Error"; calcExpr = ""; }
+                return;
+            }
+            if (val === '±') {
+                if(calcExpr.startsWith('-')) calcExpr = calcExpr.substring(1); else calcExpr = '-' + calcExpr;
+                display.innerText = calcExpr || "0"; return;
+            }
+            if (val === '()') {
+                const openCount = (calcExpr.match(/\(/g) || []).length; const closeCount = (calcExpr.match(/\)/g) || []).length;
+                if(openCount > closeCount) val = ')'; else val = '(';
+            }
+            if(calcExpr === "0" && val !== '.') calcExpr = "";
+            calcExpr += val; display.innerText = calcExpr;
+        }
+
+        // --- STOPWATCH ---
+        let swTimer; let swRunning = false; let swStartTime = 0; let swElapsedTime = 0; let swLaps = 1;
+        function updateSwDisplay(time) {
+            const min = Math.floor(time / 60000).toString().padStart(2, '0');
+            const sec = Math.floor((time % 60000) / 1000).toString().padStart(2, '0');
+            const ms = Math.floor((time % 1000) / 10).toString().padStart(2, '0');
+            document.getElementById('swDisplay').innerText = `${min}:${sec}.${ms}`;
+            return `${min}:${sec}.${ms}`;
+        }
+        function toggleStopwatch() {
+            const btn = document.getElementById('swStartBtn'); const lapBtn = document.getElementById('swLapBtn');
+            if (swRunning) { clearInterval(swTimer); swRunning = false; btn.innerText = "START"; btn.classList.remove('!bg-yellow-500'); lapBtn.disabled = true; lapBtn.classList.add('opacity-50'); } 
+            else { swStartTime = Date.now() - swElapsedTime; swTimer = setInterval(() => { swElapsedTime = Date.now() - swStartTime; updateSwDisplay(swElapsedTime); }, 10); swRunning = true; btn.innerText = "STOP"; btn.classList.add('!bg-yellow-500'); lapBtn.disabled = false; lapBtn.classList.remove('opacity-50'); }
+        }
+        function resetStopwatch() {
+            clearInterval(swTimer); swRunning = false; swElapsedTime = 0; updateSwDisplay(0); swLaps = 1;
+            const btn = document.getElementById('swStartBtn'); btn.innerText = "START"; btn.classList.remove('!bg-yellow-500');
+            document.getElementById('swLaps').innerHTML = ""; document.getElementById('swLapBtn').disabled = true; document.getElementById('swLapBtn').classList.add('opacity-50');
+        }
+        function lapStopwatch() {
+            if(!swRunning) return;
+            const lapTime = updateSwDisplay(swElapsedTime);
+            const lapEl = document.createElement('div'); lapEl.className = "flex justify-between items-center bg-black bg-opacity-10 p-2 rounded";
+            lapEl.innerHTML = `<span class="font-bold opacity-70 uppercase text-xs">Lap ${swLaps}</span><span class="font-mono font-bold text-lg">${lapTime}</span>`;
+            document.getElementById('swLaps').prepend(lapEl); swLaps++;
+        }
+
+        // --- WORD COUNTER ---
+        function updateWordCount() {
+            const text = document.getElementById('wcInput').value;
+            document.getElementById('wcChars').innerText = text.length;
+            document.getElementById('wcNoSpace').innerText = text.replace(/\s/g, '').length;
+            const words = text.trim() === '' ? [] : text.trim().split(/\s+/);
+            document.getElementById('wcWords').innerText = words.length;
+        }
+
+        // --- CASE CONVERTER ---
+        function convertCase(type) {
+            const input = document.getElementById('caseInput'); let text = input.value;
+            if(type === 'upper') text = text.toUpperCase();
+            if(type === 'lower') text = text.toLowerCase();
+            if(type === 'title') text = text.toLowerCase().split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+            if(type === 'alt') text = text.split('').map((c, i) => i % 2 === 0 ? c.toLowerCase() : c.toUpperCase()).join('');
+            input.value = text;
+        }
+
+        // --- BASE64 ---
+        function handleBase64(action) {
+            const plain = document.getElementById('b64Plain'); const enc = document.getElementById('b64Encoded');
+            try {
+                if(action === 'encode') enc.value = btoa(unescape(encodeURIComponent(plain.value)));
+                if(action === 'decode') plain.value = decodeURIComponent(escape(atob(enc.value)));
+            } catch(e) { if(action === 'decode') plain.value = "Invalid Base64 sequence."; }
+        }
+
+        // --- TIC TAC TOE ---
+        let tttBoard = ['', '', '', '', '', '', '', '', '']; let tttCurrent = 'X'; let tttActive = true;
+        function initTTT() {
+            tttBoard = ['', '', '', '', '', '', '', '', '']; tttCurrent = 'X'; tttActive = true;
+            document.getElementById('tttStatus').innerText = "Player X's Turn";
+            const boardEl = document.getElementById('tttBoard'); boardEl.innerHTML = '';
+            for(let i=0; i<9; i++) {
+                const cell = document.createElement('div'); cell.className = "ttt-cell w-full h-full aspect-square rounded";
+                cell.onclick = () => handleTTTClick(i, cell); boardEl.appendChild(cell);
+            }
+        }
+        function handleTTTClick(index, cell) {
+            if(!tttActive || tttBoard[index] !== '') return;
+            tttBoard[index] = tttCurrent; cell.innerText = tttCurrent; cell.classList.add('taken');
+            if(tttCurrent === 'X') cell.style.color = 'var(--accent)'; else cell.style.color = '#ef4444';
+            checkTTTWin();
+        }
+        function checkTTTWin() {
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            for(let w of wins) {
+                if(tttBoard[w[0]] && tttBoard[w[0]] === tttBoard[w[1]] && tttBoard[w[0]] === tttBoard[w[2]]) {
+                    document.getElementById('tttStatus').innerText = `Player ${tttCurrent} Wins!`; tttActive = false; return;
+                }
+            }
+            if(!tttBoard.includes('')) { document.getElementById('tttStatus').innerText = "It's a Draw!"; tttActive = false; return; }
+            tttCurrent = tttCurrent === 'X' ? 'O' : 'X'; document.getElementById('tttStatus').innerText = `Player ${tttCurrent}'s Turn`;
+        }
+
+        // --- REACTION TEST ---
+        let reactState = 'idle'; // idle, waiting, ready, result
+        let reactTimer; let reactStartTime;
+        function handleReactionClick() {
+            const box = document.getElementById('reactionBox'); const icon = document.getElementById('reactionIcon'); const title = document.getElementById('reactionTitle'); const sub = document.getElementById('reactionSub');
+            
+            if(reactState === 'idle' || reactState === 'result') {
+                reactState = 'waiting'; box.className = "w-full h-full rounded-2xl flex flex-col items-center justify-center text-center p-8 !bg-red-500 !text-white cursor-pointer";
+                icon.innerText = "🛑"; title.innerText = "Wait for Green..."; sub.innerText = "";
+                const randomDelay = Math.floor(Math.random() * 3000) + 1500;
+                reactTimer = setTimeout(() => {
+                    reactState = 'ready'; box.className = "w-full h-full rounded-2xl flex flex-col items-center justify-center text-center p-8 !bg-green-500 !text-white cursor-pointer";
+                    icon.innerText = "🟢"; title.innerText = "CLICK NOW!"; reactStartTime = performance.now();
+                }, randomDelay);
+            } else if(reactState === 'waiting') {
+                clearTimeout(reactTimer); reactState = 'result'; box.className = "w-full h-full rounded-2xl flex flex-col items-center justify-center text-center p-8 !bg-blue-500 !text-white cursor-pointer";
+                icon.innerText = "❌"; title.innerText = "Too Soon!"; sub.innerText = "Click to try again.";
+            } else if(reactState === 'ready') {
+                const time = Math.round(performance.now() - reactStartTime); reactState = 'result';
+                box.className = "w-full h-full rounded-2xl flex flex-col items-center justify-center text-center p-8 !bg-blue-500 !text-white cursor-pointer";
+                icon.innerText = "⏱️"; title.innerText = `${time} ms`; sub.innerText = "Click to try again.";
+            }
+        }
+
+        // --- UTIL ---
+        function copyText(elemId, btnElem, isInner = false) {
+            const txt = isInner ? document.getElementById(elemId).innerText : document.getElementById(elemId).value;
+            if(!txt) return; navigator.clipboard.writeText(txt).then(() => {
+                const orig = btnElem.innerText; btnElem.innerText = "COPIED!"; setTimeout(() => btnElem.innerText = orig, 1500);
+            });
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
+
+
+```
+
